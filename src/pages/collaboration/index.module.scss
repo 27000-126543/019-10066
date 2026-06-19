@@ -1,0 +1,406 @@
+@use '@/styles/variables.scss' as *;
+
+.page {
+  min-height: 100vh;
+  background-color: $color-bg-page;
+  padding-bottom: calc(120rpx + env(safe-area-inset-bottom));
+}
+
+.topGradient {
+  background: linear-gradient(135deg, $color-primary 0%, #3730A3 100%);
+  padding: $spacing-xl $page-padding 100rpx;
+  padding-top: calc(#{$spacing-xl} + env(safe-area-inset-top));
+  position: relative;
+
+  .topTitle {
+    font-size: $font-size-xl;
+    font-weight: $font-weight-bold;
+    color: $color-text-white;
+    display: block;
+    margin-bottom: $spacing-sm;
+  }
+
+  .topSub {
+    font-size: $font-size-sm;
+    color: rgba(255, 255, 255, 0.8);
+    display: block;
+  }
+}
+
+.content {
+  padding: 0 $page-padding;
+  margin-top: -72rpx;
+  position: relative;
+  z-index: 2;
+}
+
+.statusProgressCard {
+  background-color: $color-bg-card;
+  border-radius: $radius-lg;
+  padding: $spacing-lg;
+  margin-bottom: $spacing-md;
+  box-shadow: $shadow-card;
+
+  .cardTitle {
+    font-size: $font-size-md;
+    font-weight: $font-weight-semibold;
+    color: $color-text-primary;
+    margin-bottom: $spacing-lg;
+    display: block;
+  }
+
+  .progressBarRow {
+    display: flex;
+    height: 20rpx;
+    border-radius: $radius-round;
+    overflow: hidden;
+    margin-bottom: $spacing-lg;
+    background-color: $color-bg-hover;
+
+    .seg {
+      height: 100%;
+      transition: width $transition-slow;
+
+      &.observe { background-color: $color-info; }
+      &.prepare_response { background-color: $color-warning; }
+      &.contact_local { background-color: $color-primary; }
+      &.resolved { background-color: $color-success; }
+    }
+  }
+
+  .legendRow {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: $spacing-sm;
+  }
+
+  .legendItem {
+    text-align: center;
+
+    .legDot {
+      display: inline-block;
+      width: 16rpx;
+      height: 16rpx;
+      border-radius: $radius-round;
+      margin-right: 8rpx;
+      vertical-align: middle;
+
+      &.observe { background-color: $color-info; }
+      &.prepare_response { background-color: $color-warning; }
+      &.contact_local { background-color: $color-primary; }
+      &.resolved { background-color: $color-success; }
+    }
+
+    .legNum {
+      font-size: $font-size-lg;
+      font-weight: $font-weight-bold;
+      color: $color-text-primary;
+      display: block;
+      margin-top: 4rpx;
+    }
+
+    .legLabel {
+      font-size: $font-size-xs;
+      color: $color-text-tertiary;
+      display: block;
+      margin-top: 2rpx;
+    }
+  }
+}
+
+.sectionCard {
+  background-color: $color-bg-card;
+  border-radius: $radius-lg;
+  padding: $spacing-lg;
+  margin-bottom: $spacing-md;
+  box-shadow: $shadow-card;
+}
+
+.secHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: $spacing-md;
+
+  .secTitleRow {
+    display: flex;
+    align-items: center;
+    gap: $spacing-sm;
+  }
+
+  .secBadge {
+    width: 40rpx;
+    height: 40rpx;
+    border-radius: $radius-sm;
+    @include flex-center;
+    font-size: 22rpx;
+    color: $color-text-white;
+    font-weight: $font-weight-bold;
+
+    &.todo { background: linear-gradient(135deg, #F97316 0%, #EF4444 100%); }
+    &.feed { background: linear-gradient(135deg, #8B5CF6 0%, #6366F1 100%); }
+    &.team { background: linear-gradient(135deg, #10B981 0%, #059669 100%); }
+  }
+
+  .secTitle {
+    font-size: $font-size-lg;
+    font-weight: $font-weight-semibold;
+    color: $color-text-primary;
+  }
+
+  .secExtra {
+    font-size: $font-size-sm;
+    color: $color-primary;
+    font-weight: $font-weight-medium;
+  }
+}
+
+.todoList {
+  display: flex;
+  flex-direction: column;
+  gap: $spacing-sm;
+}
+
+.todoItem {
+  display: flex;
+  align-items: center;
+  gap: $spacing-md;
+  padding: $spacing-md;
+  background-color: $color-bg-hover;
+  border-radius: $radius-md;
+  transition: all $transition-fast;
+  border-left: 6rpx solid $color-warning;
+
+  &:active {
+    opacity: 0.85;
+  }
+
+  .todoMain {
+    flex: 1;
+    min-width: 0;
+
+    .todoTitle {
+      font-size: $font-size-md;
+      font-weight: $font-weight-semibold;
+      color: $color-text-primary;
+      line-height: $line-height-tight;
+      margin-bottom: 8rpx;
+      @include text-ellipsis;
+    }
+
+    .todoMetaRow {
+      display: flex;
+      align-items: center;
+      gap: $spacing-md;
+      flex-wrap: wrap;
+
+      .metaChip {
+        font-size: $font-size-xs;
+        color: $color-text-secondary;
+        display: flex;
+        align-items: center;
+        gap: 4rpx;
+      }
+
+      .dueTag {
+        padding: 4rpx 12rpx;
+        background-color: $color-error-light;
+        border-radius: $radius-xs;
+        font-size: $font-size-xs;
+        color: $color-error;
+        font-weight: $font-weight-medium;
+      }
+    }
+  }
+
+  .todoArrow {
+    flex-shrink: 0;
+    font-size: $font-size-lg;
+    color: $color-text-tertiary;
+  }
+}
+
+.emptyTodo {
+  padding: 48rpx $spacing-md;
+  text-align: center;
+
+  .emptyIcon {
+    font-size: 64rpx;
+    margin-bottom: $spacing-sm;
+    opacity: 0.6;
+  }
+
+  .emptyText {
+    font-size: $font-size-sm;
+    color: $color-text-tertiary;
+  }
+}
+
+.feedTimeline {
+  position: relative;
+  padding-left: 32rpx;
+
+  &::before {
+    content: '';
+    position: absolute;
+    top: 8rpx;
+    bottom: 8rpx;
+    left: 7rpx;
+    width: 2rpx;
+    background-color: $color-border;
+  }
+}
+
+.tlItem {
+  position: relative;
+  padding-bottom: $spacing-md;
+
+  &:last-child {
+    padding-bottom: 0;
+  }
+
+  .tlDot {
+    position: absolute;
+    left: -32rpx;
+    top: 12rpx;
+    width: 16rpx;
+    height: 16rpx;
+    border-radius: $radius-round;
+    background-color: $color-primary-light;
+    border: 4rpx solid $color-bg-card;
+    box-shadow: 0 0 0 2rpx $color-primary-light;
+  }
+
+  .tlHeader {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 10rpx;
+
+    .tlUserRow {
+      display: flex;
+      align-items: center;
+      gap: $spacing-sm;
+    }
+
+    .tlAvatar {
+      width: 48rpx;
+      height: 48rpx;
+      border-radius: $radius-round;
+      @include flex-center;
+      font-size: $font-size-sm;
+      color: $color-text-white;
+      font-weight: $font-weight-semibold;
+    }
+
+    .tlUserName {
+      font-size: $font-size-sm;
+      font-weight: $font-weight-semibold;
+      color: $color-text-primary;
+    }
+
+    .tlUserRole {
+      font-size: $font-size-xs;
+      color: $color-text-tertiary;
+      margin-left: 6rpx;
+    }
+
+    .tlTime {
+      font-size: $font-size-xs;
+      color: $color-text-tertiary;
+    }
+  }
+
+  .tlEventTitle {
+    font-size: $font-size-sm;
+    color: $color-primary;
+    font-weight: $font-weight-medium;
+    margin-bottom: 8rpx;
+    @include text-ellipsis;
+  }
+
+  .tlComment {
+    font-size: $font-size-sm;
+    color: $color-text-secondary;
+    line-height: $line-height-normal;
+    background-color: $color-bg-hover;
+    padding: $spacing-sm $spacing-md;
+    border-radius: $radius-sm;
+  }
+}
+
+.moreBtn {
+  margin-top: $spacing-md;
+  padding: 16rpx;
+  text-align: center;
+  background-color: $color-bg-hover;
+  border-radius: $radius-md;
+  transition: all $transition-fast;
+
+  &:active {
+    opacity: 0.8;
+  }
+
+  .moreText {
+    font-size: $font-size-sm;
+    color: $color-text-secondary;
+    font-weight: $font-weight-medium;
+  }
+}
+
+.teamGrid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: $spacing-md;
+}
+
+.teamMember {
+  text-align: center;
+  padding: $spacing-md $spacing-sm;
+  background-color: $color-bg-hover;
+  border-radius: $radius-md;
+
+  .memberAvatar {
+    width: 72rpx;
+    height: 72rpx;
+    border-radius: $radius-round;
+    @include flex-center;
+    font-size: $font-size-lg;
+    color: $color-text-white;
+    font-weight: $font-weight-bold;
+    margin: 0 auto $spacing-sm;
+  }
+
+  .memberName {
+    font-size: $font-size-sm;
+    font-weight: $font-weight-semibold;
+    color: $color-text-primary;
+    display: block;
+    margin-bottom: 2rpx;
+  }
+
+  .memberRole {
+    font-size: $font-size-xs;
+    color: $color-text-tertiary;
+    display: block;
+    margin-bottom: $spacing-sm;
+  }
+
+  .statRow {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 4rpx;
+
+    .statNum {
+      font-size: $font-size-md;
+      font-weight: $font-weight-bold;
+      color: $color-primary;
+    }
+
+    .statUnit {
+      font-size: $font-size-xs;
+      color: $color-text-tertiary;
+    }
+  }
+}

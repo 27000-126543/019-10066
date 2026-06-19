@@ -1,0 +1,328 @@
+@use '@/styles/variables.scss' as *;
+
+.page {
+  min-height: 100vh;
+  background-color: $color-bg-page;
+  padding-bottom: calc(120rpx + env(safe-area-inset-bottom));
+}
+
+.profileHeader {
+  background: linear-gradient(135deg, $color-primary-dark 0%, $color-primary 50%, $color-primary-light 100%);
+  padding: $spacing-xl $page-padding 140rpx;
+  padding-top: calc(#{$spacing-xl} + env(safe-area-inset-top));
+  position: relative;
+  overflow: hidden;
+
+  &::after {
+    content: '';
+    position: absolute;
+    top: 40%;
+    right: -100rpx;
+    width: 400rpx;
+    height: 400rpx;
+    background: radial-gradient(circle, rgba(255,255,255,0.08) 0%, transparent 70%);
+    border-radius: 50%;
+  }
+}
+
+.userCard {
+  display: flex;
+  align-items: center;
+  gap: $spacing-lg;
+  position: relative;
+  z-index: 1;
+
+  .avatar {
+    width: 140rpx;
+    height: 140rpx;
+    border-radius: $radius-round;
+    @include flex-center;
+    font-size: 56rpx;
+    color: $color-text-white;
+    font-weight: $font-weight-bold;
+    background: linear-gradient(135deg, #F59E0B 0%, #EF4444 100%);
+    box-shadow: 0 8rpx 32rpx rgba(0, 0, 0, 0.2);
+    border: 4rpx solid rgba(255, 255, 255, 0.3);
+  }
+
+  .userInfo {
+    flex: 1;
+    min-width: 0;
+
+    .userName {
+      font-size: $font-size-xxl;
+      font-weight: $font-weight-bold;
+      color: $color-text-white;
+      display: block;
+      margin-bottom: 8rpx;
+    }
+
+    .roleTag {
+      display: inline-flex;
+      padding: 6rpx 18rpx;
+      background: rgba(255, 255, 255, 0.2);
+      backdrop-filter: blur(10rpx);
+      border-radius: $radius-round;
+      margin-bottom: 12rpx;
+
+      .roleText {
+        font-size: $font-size-sm;
+        color: $color-text-white;
+        font-weight: $font-weight-medium;
+      }
+    }
+
+    .lastActive {
+      font-size: $font-size-xs;
+      color: rgba(255, 255, 255, 0.75);
+      display: block;
+    }
+  }
+
+  .editIcon {
+    width: 64rpx;
+    height: 64rpx;
+    border-radius: $radius-round;
+    background: rgba(255, 255, 255, 0.15);
+    @include flex-center;
+    backdrop-filter: blur(10rpx);
+
+    .editText {
+      font-size: 28rpx;
+      color: $color-text-white;
+    }
+  }
+}
+
+.statsFloatCard {
+  margin: 0 $page-padding;
+  margin-top: -80rpx;
+  position: relative;
+  z-index: 2;
+  background-color: $color-bg-card;
+  border-radius: $radius-lg;
+  padding: $spacing-lg;
+  box-shadow: $shadow-float;
+
+  .floatTitle {
+    font-size: $font-size-xs;
+    color: $color-text-tertiary;
+    margin-bottom: $spacing-md;
+    display: block;
+    text-align: center;
+  }
+
+  .statsRow {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: $spacing-sm;
+  }
+
+  .statItem {
+    text-align: center;
+    padding: $spacing-sm 0;
+
+    .statNum {
+      display: block;
+      font-size: 48rpx;
+      font-weight: $font-weight-bold;
+      color: $color-primary;
+      line-height: 1.1;
+      margin-bottom: 6rpx;
+
+      &.green { color: $color-success; }
+      &.orange { color: $color-warning; }
+    }
+
+    .statLabel {
+      font-size: $font-size-xs;
+      color: $color-text-tertiary;
+      display: block;
+    }
+  }
+}
+
+.content {
+  padding: $spacing-md $page-padding 0;
+}
+
+.notifCard {
+  background-color: $color-bg-card;
+  border-radius: $radius-lg;
+  padding: $spacing-lg;
+  margin-bottom: $spacing-md;
+  box-shadow: $shadow-card;
+
+  .cardTitleRow {
+    display: flex;
+    align-items: center;
+    gap: $spacing-sm;
+    margin-bottom: $spacing-md;
+  }
+
+  .cardTitleIcon {
+    width: 40rpx;
+    height: 40rpx;
+    border-radius: $radius-sm;
+    @include flex-center;
+    background: linear-gradient(135deg, #EF4444 0%, #F97316 100%);
+    font-size: 22rpx;
+    color: $color-text-white;
+    font-weight: $font-weight-bold;
+  }
+
+  .cardTitle {
+    font-size: $font-size-lg;
+    font-weight: $font-weight-semibold;
+    color: $color-text-primary;
+  }
+}
+
+.notifItem {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: $spacing-md 0;
+  border-bottom: 1rpx solid $color-divider;
+
+  &:last-child {
+    border-bottom: none;
+    padding-bottom: 0;
+  }
+
+  &:first-child {
+    padding-top: 0;
+  }
+
+  .notifInfo {
+    flex: 1;
+    min-width: 0;
+
+    .notifTitle {
+      font-size: $font-size-md;
+      font-weight: $font-weight-medium;
+      color: $color-text-primary;
+      display: block;
+      margin-bottom: 4rpx;
+    }
+
+    .notifDesc {
+      font-size: $font-size-xs;
+      color: $color-text-tertiary;
+      display: block;
+    }
+  }
+
+  .switchWrap {
+    width: 80rpx;
+    height: 48rpx;
+    border-radius: $radius-round;
+    padding: 4rpx;
+    background-color: $color-text-disabled;
+    transition: all $transition-fast;
+    flex-shrink: 0;
+
+    &.on {
+      background-color: $color-success;
+    }
+
+    .switchKnob {
+      width: 40rpx;
+      height: 40rpx;
+      border-radius: $radius-round;
+      background-color: #fff;
+      box-shadow: 0 2rpx 8rpx rgba(0, 0, 0, 0.15);
+      transition: all $transition-fast;
+
+      &.on {
+        transform: translateX(32rpx);
+      }
+    }
+  }
+}
+
+.menuCard {
+  background-color: $color-bg-card;
+  border-radius: $radius-lg;
+  overflow: hidden;
+  margin-bottom: $spacing-md;
+  box-shadow: $shadow-card;
+}
+
+.menuItem {
+  display: flex;
+  align-items: center;
+  gap: $spacing-md;
+  padding: $spacing-md $spacing-lg;
+  transition: all $transition-fast;
+  border-bottom: 1rpx solid $color-divider;
+
+  &:last-child {
+    border-bottom: none;
+  }
+
+  &:active {
+    background-color: $color-bg-hover;
+  }
+
+  .menuIcon {
+    width: 56rpx;
+    height: 56rpx;
+    border-radius: $radius-md;
+    @include flex-center;
+    font-size: 28rpx;
+    color: $color-text-white;
+    font-weight: $font-weight-semibold;
+    flex-shrink: 0;
+
+    &.blue { background: linear-gradient(135deg, #3B82F6 0%, #1D4ED8 100%); }
+    &.purple { background: linear-gradient(135deg, #8B5CF6 0%, #6D28D9 100%); }
+    &.green { background: linear-gradient(135deg, #10B981 0%, #047857 100%); }
+    &.orange { background: linear-gradient(135deg, #F59E0B 0%, #D97706 100%); }
+    &.gray { background: linear-gradient(135deg, #6B7280 0%, #4B5563 100%); }
+    &.red { background: linear-gradient(135deg, #EF4444 0%, #DC2626 100%); }
+  }
+
+  .menuContent {
+    flex: 1;
+    min-width: 0;
+
+    .menuTitle {
+      font-size: $font-size-md;
+      color: $color-text-primary;
+      font-weight: $font-weight-medium;
+      display: block;
+    }
+
+    .menuSubtitle {
+      font-size: $font-size-xs;
+      color: $color-text-tertiary;
+      display: block;
+      margin-top: 2rpx;
+    }
+  }
+
+  .menuArrow {
+    font-size: $font-size-lg;
+    color: $color-text-tertiary;
+    flex-shrink: 0;
+  }
+}
+
+.appInfo {
+  padding: $spacing-lg 0;
+  text-align: center;
+
+  .appName {
+    font-size: $font-size-sm;
+    color: $color-text-tertiary;
+    display: block;
+    margin-bottom: 4rpx;
+  }
+
+  .appVersion {
+    font-size: $font-size-xs;
+    color: $color-text-disabled;
+    display: block;
+  }
+}

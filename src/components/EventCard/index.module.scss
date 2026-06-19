@@ -1,0 +1,267 @@
+@use '@/styles/variables.scss' as *;
+
+.card {
+  background-color: $color-bg-card;
+  border-radius: $radius-lg;
+  padding: $spacing-lg;
+  margin-bottom: $spacing-md;
+  box-shadow: $shadow-card;
+  transition: all $transition-base;
+  position: relative;
+
+  &:active {
+    transform: scale(0.99);
+    box-shadow: $shadow-card-hover;
+  }
+
+  &.unread::before {
+    content: '';
+    position: absolute;
+    top: $spacing-lg;
+    right: $spacing-lg;
+    width: 16rpx;
+    height: 16rpx;
+    background-color: $color-error;
+    border-radius: $radius-round;
+  }
+}
+
+.cardHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: $spacing-md;
+  padding-right: 32rpx;
+
+  .headerLeft {
+    display: flex;
+    align-items: center;
+    gap: $spacing-sm;
+  }
+
+  .alertType {
+    background-color: $color-bg-hover;
+    padding: 6rpx 14rpx;
+    border-radius: $radius-xs;
+
+    .alertTypeText {
+      font-size: $font-size-xs;
+      color: $color-text-secondary;
+      font-weight: $font-weight-medium;
+    }
+  }
+
+  .timeText {
+    font-size: $font-size-sm;
+    color: $color-text-tertiary;
+  }
+}
+
+.title {
+  display: block;
+  font-size: $font-size-lg;
+  font-weight: $font-weight-semibold;
+  color: $color-text-primary;
+  line-height: $line-height-tight;
+  margin-bottom: $spacing-md;
+  @include text-ellipsis-multi(2);
+}
+
+.metaRow {
+  display: flex;
+  gap: $spacing-xl;
+  margin-bottom: $spacing-md;
+
+  .metaItem {
+    display: flex;
+    align-items: center;
+    gap: 8rpx;
+
+    .metaLabel {
+      font-size: $font-size-sm;
+      color: $color-text-tertiary;
+    }
+
+    .metaValue {
+      font-size: $font-size-sm;
+      color: $color-text-secondary;
+      font-weight: $font-weight-medium;
+    }
+  }
+}
+
+.section {
+  margin-top: $spacing-md;
+  padding-top: $spacing-md;
+  border-top: 1rpx solid $color-divider;
+
+  .sectionLabelRow {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: $spacing-sm;
+
+    .sectionCount {
+      font-size: $font-size-xs;
+      color: $color-text-tertiary;
+    }
+  }
+
+  .sectionLabel {
+    display: block;
+    font-size: $font-size-sm;
+    color: $color-text-tertiary;
+    margin-bottom: $spacing-sm;
+  }
+}
+
+.platformsScroll {
+  margin: 0 (-$spacing-lg);
+  padding: 0 $spacing-lg;
+  width: calc(100% + #{$spacing-lg} * 2);
+  @include scroll-x-container;
+
+  .platformsWrap {
+    display: inline-flex;
+    gap: $spacing-sm;
+  }
+
+  .platformTag {
+    @include scroll-x-item(auto);
+    display: inline-flex;
+    padding: 8rpx 18rpx;
+    background-color: $color-primary-bg;
+    color: $color-primary;
+    border-radius: $radius-xs;
+    font-size: $font-size-xs;
+    font-weight: $font-weight-medium;
+    white-space: nowrap;
+  }
+}
+
+.keyPoint {
+  display: flex;
+  align-items: flex-start;
+  gap: $spacing-sm;
+  margin-bottom: $spacing-sm;
+
+  .keyPointDot {
+    flex-shrink: 0;
+    width: 10rpx;
+    height: 10rpx;
+    border-radius: $radius-round;
+    background-color: $color-warning;
+    margin-top: 12rpx;
+  }
+
+  .keyPointText {
+    flex: 1;
+    font-size: $font-size-sm;
+    color: $color-text-secondary;
+    line-height: $line-height-normal;
+    @include text-ellipsis-multi(2);
+  }
+}
+
+.moreHint {
+  display: block;
+  font-size: $font-size-xs;
+  color: $color-primary;
+  margin-top: 4rpx;
+  padding-left: 18rpx;
+}
+
+.heatSection {
+  margin-top: $spacing-md;
+  padding-top: $spacing-md;
+
+  .heatLabelRow {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: $spacing-sm;
+
+    .heatLabel {
+      font-size: $font-size-sm;
+      color: $color-text-tertiary;
+    }
+
+    .heatValue {
+      font-size: $font-size-md;
+      font-weight: $font-weight-bold;
+
+      &.high { color: $color-risk-high; }
+      &.medium { color: $color-risk-medium; }
+      &.low { color: $color-risk-low; }
+    }
+  }
+
+  .heatTrack {
+    height: 12rpx;
+    background-color: $color-bg-hover;
+    border-radius: $radius-round;
+    overflow: hidden;
+
+    .heatBar {
+      height: 100%;
+      border-radius: $radius-round;
+      transition: width $transition-slow;
+
+      &.high {
+        background: linear-gradient(90deg, #FCA5A5 0%, $color-risk-high 100%);
+      }
+      &.medium {
+        background: linear-gradient(90deg, #FCD34D 0%, $color-risk-medium 100%);
+      }
+      &.low {
+        background: linear-gradient(90deg, #93C5FD 0%, $color-risk-low 100%);
+      }
+    }
+  }
+}
+
+.keywordsRow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: $spacing-sm;
+  margin-top: $spacing-md;
+  padding-top: $spacing-md;
+  border-top: 1rpx solid $color-divider;
+}
+
+.cardFooter {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: $spacing-md;
+  padding-top: $spacing-md;
+  border-top: 1rpx solid $color-divider;
+
+  .footerRight {
+    display: flex;
+    align-items: center;
+    gap: $spacing-md;
+  }
+
+  .commentBadge {
+    display: flex;
+    align-items: center;
+    gap: 4rpx;
+
+    .commentCount {
+      font-size: $font-size-sm;
+      font-weight: $font-weight-semibold;
+      color: $color-primary;
+    }
+
+    .commentLabel {
+      font-size: $font-size-xs;
+      color: $color-text-tertiary;
+    }
+  }
+
+  .arrowText {
+    font-size: $font-size-sm;
+    color: $color-text-tertiary;
+  }
+}

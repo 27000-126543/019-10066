@@ -1,0 +1,61 @@
+@use '@/styles/variables.scss' as *;
+
+.riskTag {
+  display: inline-flex;
+  align-items: center;
+  gap: 8rpx;
+  padding: 6rpx 16rpx;
+  border-radius: $radius-sm;
+  font-size: $font-size-sm;
+  font-weight: $font-weight-medium;
+  line-height: 1.4;
+  white-space: nowrap;
+
+  &.sm {
+    padding: 4rpx 12rpx;
+    font-size: $font-size-xs;
+  }
+
+  .pulseDot {
+    width: 12rpx;
+    height: 12rpx;
+    border-radius: $radius-round;
+    background-color: currentColor;
+    animation: pulse 1.5s infinite;
+  }
+
+  &.high {
+    background-color: $color-risk-high-bg;
+    color: $color-risk-high;
+  }
+
+  &.medium {
+    background-color: $color-risk-medium-bg;
+    color: $color-risk-medium;
+  }
+
+  &.low {
+    background-color: $color-risk-low-bg;
+    color: $color-risk-low;
+  }
+
+  &.resolved {
+    background-color: $color-risk-resolved-bg;
+    color: $color-risk-resolved;
+  }
+}
+
+@keyframes pulse {
+  0% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.5;
+    transform: scale(1.2);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
