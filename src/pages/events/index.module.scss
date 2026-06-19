@@ -124,6 +124,206 @@
   z-index: 2;
 }
 
+.viewModeTabs {
+  display: flex;
+  gap: $spacing-sm;
+  margin-bottom: $spacing-md;
+
+  .vmTab {
+    flex: 1;
+    padding: $spacing-sm;
+    background-color: $color-bg-card;
+    border-radius: $radius-md;
+    text-align: center;
+    box-shadow: $shadow-card;
+    border: 2rpx solid transparent;
+    transition: all $transition-fast;
+
+    &.active {
+      border-color: $color-primary;
+      background-color: $color-primary-bg;
+    }
+
+    .vmText {
+      font-size: $font-size-sm;
+      color: $color-text-secondary;
+      font-weight: $font-weight-medium;
+
+      .active & {
+        color: $color-primary;
+      }
+    }
+  }
+}
+
+.analysisView {
+  padding-bottom: calc(120rpx + env(safe-area-inset-bottom));
+}
+
+.analysisCard {
+  background-color: $color-bg-card;
+  border-radius: $radius-lg;
+  padding: $spacing-lg;
+  margin-bottom: $spacing-md;
+  box-shadow: $shadow-card;
+
+  .anTitle {
+    font-size: $font-size-md;
+    font-weight: $font-weight-semibold;
+    color: $color-text-primary;
+    display: block;
+    margin-bottom: $spacing-md;
+  }
+}
+
+.heatBars {
+  display: flex;
+  flex-direction: column;
+  gap: $spacing-sm;
+}
+
+.hbRow {
+  display: flex;
+  align-items: center;
+  gap: $spacing-sm;
+}
+
+.hbLabelWrap {
+  display: flex;
+  align-items: center;
+  gap: $spacing-xs;
+  width: 160rpx;
+  flex-shrink: 0;
+}
+
+.hbDot {
+  width: 16rpx;
+  height: 16rpx;
+  border-radius: $radius-round;
+  flex-shrink: 0;
+}
+
+.hbLabel {
+  font-size: $font-size-xs;
+  color: $color-text-secondary;
+  white-space: nowrap;
+}
+
+.hbBarWrap {
+  flex: 1;
+  height: 16rpx;
+  background-color: $color-bg-hover;
+  border-radius: $radius-round;
+  overflow: hidden;
+}
+
+.hbBarFill {
+  height: 100%;
+  border-radius: $radius-round;
+  transition: width $transition-base;
+}
+
+.hbCount {
+  width: 60rpx;
+  text-align: right;
+  font-size: $font-size-sm;
+  color: $color-text-primary;
+  font-weight: $font-weight-semibold;
+}
+
+.mkRow {
+  display: flex;
+  align-items: center;
+  gap: $spacing-sm;
+  padding: $spacing-sm 0;
+  border-bottom: 1rpx solid $color-divider;
+
+  &:last-child {
+    border-bottom: none;
+    padding-bottom: 0;
+  }
+
+  &:first-child {
+    padding-top: 0;
+  }
+}
+
+.mkRank {
+  width: 40rpx;
+  height: 40rpx;
+  border-radius: $radius-sm;
+  @include flex-center;
+  color: $color-text-white;
+  font-size: $font-size-xs;
+  font-weight: $font-weight-bold;
+  flex-shrink: 0;
+}
+
+.mkName {
+  width: 120rpx;
+  font-size: $font-size-sm;
+  color: $color-text-secondary;
+  flex-shrink: 0;
+}
+
+.mkBarWrap {
+  flex: 1;
+  height: 12rpx;
+  background-color: $color-bg-hover;
+  border-radius: $radius-round;
+  overflow: hidden;
+}
+
+.mkBarFill {
+  height: 100%;
+  background: linear-gradient(90deg, $color-primary 0%, $color-primary-light 100%);
+  border-radius: $radius-round;
+}
+
+.mkCount {
+  width: 100rpx;
+  text-align: right;
+  font-size: $font-size-xs;
+  color: $color-text-tertiary;
+}
+
+.tipCard {
+  background: linear-gradient(135deg, #FEF3C7 0%, #FDE68A 100%);
+  border-radius: $radius-lg;
+  padding: $spacing-md $spacing-lg;
+  margin-bottom: $spacing-md;
+
+  .tipText {
+    font-size: $font-size-sm;
+    color: #92400E;
+    line-height: $line-height-normal;
+  }
+}
+
+.switchToListBtn {
+  background: linear-gradient(135deg, $color-primary 0%, $color-primary-light 100%);
+  border-radius: $radius-lg;
+  padding: $spacing-md;
+  text-align: center;
+  box-shadow: 0 8rpx 20rpx rgba(30, 58, 138, 0.3);
+
+  .switchText {
+    font-size: $font-size-md;
+    color: $color-text-white;
+    font-weight: $font-weight-semibold;
+  }
+}
+
+.sortBtn {
+  flex: 0.8 !important;
+  background-color: $color-primary-bg !important;
+
+  .filterText {
+    color: $color-primary !important;
+    font-weight: $font-weight-semibold !important;
+  }
+}
+
 .filterCard {
   background-color: $color-bg-card;
   border-radius: $radius-lg;

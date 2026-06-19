@@ -224,6 +224,18 @@
     font-size: $font-size-xs;
     color: $color-text-tertiary;
   }
+
+  .toggleBtn {
+    padding: 8rpx 20rpx;
+    background-color: $color-primary-bg;
+    border-radius: $radius-button;
+
+    .toggleText {
+      font-size: $font-size-xs;
+      color: $color-primary;
+      font-weight: $font-weight-medium;
+    }
+  }
 }
 
 .platformChain {
@@ -354,6 +366,20 @@
       color: $color-primary;
       font-weight: $font-weight-medium;
     }
+  }
+}
+
+.moreHintRow {
+  margin-top: $spacing-md;
+  padding: $spacing-sm;
+  background-color: $color-bg-hover;
+  border-radius: $radius-sm;
+  text-align: center;
+
+  .moreHint {
+    font-size: $font-size-sm;
+    color: $color-primary;
+    font-weight: $font-weight-medium;
   }
 }
 

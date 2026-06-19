@@ -1,10 +1,9 @@
 import React, { useState, useMemo } from 'react';
-import { View, Text, Input, Textarea } from '@tarojs/components';
+import { View, Text, Textarea } from '@tarojs/components';
 import Taro, { useRouter, useDidShow } from '@tarojs/taro';
 import dayjs from 'dayjs';
 import classnames from 'classnames';
-import { MOCK_EVENTS, getEventById } from '@/data/events';
-import { getFeedbacksByEventId } from '@/data/feedbacks';
+import { useAppStore } from '@/store';
 import { EventStatus, EVENT_STATUS_LABELS, RISK_LEVEL_LABELS, ALERT_TYPE_LABELS } from '@/types';
 import FeedbackItem from '@/components/FeedbackItem';
 import StatusBadge from '@/components/StatusBadge';
@@ -20,18 +19,33 @@ const STATUSES: { key: EventStatus; label: string }[] = [
 
 const EventDetailPage: React.FC = () => {
   const router = useRouter();
-  const eventId = router.params.id || MOCK_EVENTS[0].id;
+  const events = useAppStore(s => s.events);
+  const getFeedbacksForEvent = useAppStore(s => s.getFeedbacksForEvent);
+  const addFeedback = useAppStore(s => s.addFeedback);
+  const markEventRead = useAppStore(s => s.markEventRead);
+
+  const eventId = router.params.id || events[0]?.id;
 
   const [selectedStatus, setSelectedStatus] = useState<EventStatus | ''>('');
   const [comment, setComment] = useState('');
+  const [sourcesExpanded, setSourcesExpanded] = useState(false);
 
-  const event = useMemo(() => getEventById(eventId) || MOCK_EVENTS[0], [eventId]);
-  const feedbacks = useMemo(() => getFeedbacksByEventId(eventId), [eventId]);
+  const event = useMemo(() => {
+    return events.find(e => e.id === eventId) || events[0];
+  }, [events, eventId]);
+
+  const feedbacks = useMemo(() => {
+    return event ? getFeedbacksForEvent(event.id) : [];
+  }, [event, getFeedbacksForEvent]);
 
   useDidShow(() => {
+    if (!event) return;
     console.log('[EventDetail] 加载事件详情:', eventId, '标题:', event.title);
     if (event.currentStatus) {
       setSelectedStatus(event.currentStatus);
+    }
+    if (!event.isRead) {
+      markEventRead(event.id);
     }
   });
 
@@ -44,29 +58,38 @@ const EventDetailPage: React.FC = () => {
       Taro.showToast({ title: '请输入处理依据', icon: 'none' });
       return;
     }
+    if (!event) return;
     console.log('[EventDetail] 提交反馈:', { status: selectedStatus, comment });
     Taro.showLoading({ title: '提交中...' });
+    addFeedback(event.id, selectedStatus, comment.trim());
     setTimeout(() => {
       Taro.hideLoading();
       Taro.showToast({ title: '反馈已提交', icon: 'success' });
       setComment('');
-    }, 800);
+    }, 500);
   };
 
   const handleSourceClick = (url: string, title: string) => {
-    console.log('[EventDetail] 打开源链接:', title, url);
+    console.log('[EventDetail] 复制源链接:', title, url);
     Taro.setClipboardData({
-      data: url, success: () => {
-        Taro.showToast({ title: '链接已复制', icon: 'success' });
-      }
+      data: url,
+      success: () => Taro.showToast({ title: '链接已复制', icon: 'success' })
     });
   };
 
+  if (!event) {
+    return (
+      <View className={styles.page} style={{ padding: 80, textAlign: 'center' }}>
+        <Text style={{ fontSize: 28, color: '#94A3B8' }}>事件不存在</Text>
+      </View>
+    );
+  }
+
   const heatColor = event.heat >= 80 ? 'high' : event.heat >= 60 ? 'medium' : 'low';
+  const visibleSources = sourcesExpanded ? event.sourceLinks : event.sourceLinks.slice(0, 2);
 
   return (
     <View className={styles.page}>
-      {/* 风险 Banner */}
       <View className={classnames(styles.riskBanner, styles[event.riskLevel])}>
         <View className={styles.bannerTop}>
           <View className={styles.pulseBadge}>
@@ -97,7 +120,6 @@ const EventDetailPage: React.FC = () => {
       </View>
 
       <View className={styles.content}>
-        {/* 舆情热度 */}
         <View className={styles.heatSection}>
           <View className={styles.heatTopRow}>
             <Text className={styles.heatLabel}>舆情热度指数</Text>
@@ -129,7 +151,6 @@ const EventDetailPage: React.FC = () => {
           </View>
         </View>
 
-        {/* 扩散路径 */}
         <View className={styles.detailCard}>
           <View className={styles.cardHead}>
             <View className={styles.headLeft}>
@@ -151,7 +172,6 @@ const EventDetailPage: React.FC = () => {
           </View>
         </View>
 
-        {/* 主要质疑点 */}
         <View className={styles.detailCard}>
           <View className={styles.cardHead}>
             <View className={styles.headLeft}>
@@ -170,7 +190,6 @@ const EventDetailPage: React.FC = () => {
           </View>
         </View>
 
-        {/* 匹配关键词 */}
         <View className={styles.detailCard}>
           <View className={styles.cardHead}>
             <View className={styles.headLeft}>
@@ -185,16 +204,19 @@ const EventDetailPage: React.FC = () => {
           </View>
         </View>
 
-        {/* 原始链接摘要 */}
         <View className={styles.detailCard}>
           <View className={styles.cardHead}>
             <View className={styles.headLeft}>
               <View className={classnames(styles.headIcon, styles.src)}>🔗</View>
               <Text className={styles.headTitle}>原始链接摘要</Text>
             </View>
-            <Text className={styles.headExtra}>可核对</Text>
+            <View className={styles.toggleBtn} onClick={() => setSourcesExpanded(!sourcesExpanded)}>
+              <Text className={styles.toggleText}>
+                {sourcesExpanded ? '收起' : `展开全部 (${event.sourceLinks.length})`}
+              </Text>
+            </View>
           </View>
-          {event.sourceLinks.map(src => (
+          {visibleSources.map(src => (
             <View key={src.id} className={styles.sourceItem}>
               <View className={styles.srcHeader}>
                 <Text className={styles.srcPlat}>{src.platform}</Text>
@@ -210,9 +232,15 @@ const EventDetailPage: React.FC = () => {
               </View>
             </View>
           ))}
+          {!sourcesExpanded && event.sourceLinks.length > 2 && (
+            <View className={styles.moreHintRow} onClick={() => setSourcesExpanded(true)}>
+              <Text className={styles.moreHint}>
+                还有 {event.sourceLinks.length - 2} 条原始链接，点击展开查看 →
+              </Text>
+            </View>
+          )}
         </View>
 
-        {/* 协同反馈记录 */}
         <View className={styles.detailCard}>
           <View className={styles.cardHead}>
             <View className={styles.headLeft}>
@@ -234,7 +262,6 @@ const EventDetailPage: React.FC = () => {
 
       </View>
 
-      {/* 底部操作栏 */}
       <View className={styles.actionBar}>
         <Text className={styles.barLabel}>选择处理状态并留言说明依据</Text>
         <View className={styles.statusBtns}>

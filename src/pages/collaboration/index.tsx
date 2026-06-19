@@ -1,12 +1,12 @@
-import React, { useMemo } from 'react';
-import { View, Text } from '@tarojs/components';
-import Taro from '@tarojs/taro';
+import React, { useMemo, useState } from 'react';
+import { View, Text, ScrollView } from '@tarojs/components';
+import Taro, { useDidShow } from '@tarojs/taro';
 import dayjs from 'dayjs';
 import relativeTime from 'dayjs/plugin/relativeTime';
 import 'dayjs/locale/zh-cn';
-import { MOCK_EVENTS, getEventById } from '@/data/events';
-import { MOCK_FEEDBACKS, MOCK_TEAM_MEMBERS } from '@/data/feedbacks';
-import { EventStatus, EventItem, EVENT_STATUS_LABELS, RISK_LEVEL_LABELS } from '@/types';
+import classnames from 'classnames';
+import { useAppStore } from '@/store';
+import { EventStatus, EventItem, EVENT_STATUS_LABELS, RISK_LEVEL_LABELS, HandoverTodo } from '@/types';
 import RiskTag from '@/components/RiskTag';
 import styles from './index.module.scss';
 
@@ -20,8 +20,32 @@ const roleColors: Record<string, string> = {
   admin: '#6366F1'
 };
 
+const priorityColors: Record<string, { bg: string; text: string; label: string }> = {
+  urgent: { bg: '#FEE2E2', text: '#DC2626', label: '紧急' },
+  high: { bg: '#FEF3C7', text: '#D97706', label: '高' },
+  medium: { bg: '#DBEAFE', text: '#2563EB', label: '中' },
+  low: { bg: '#E5E7EB', text: '#6B7280', label: '低' },
+};
+
+const statusColors: Record<string, { bg: string; text: string; label: string }> = {
+  pending: { bg: '#FEF3C7', text: '#D97706', label: '待处理' },
+  in_progress: { bg: '#DBEAFE', text: '#2563EB', label: '进行中' },
+  completed: { bg: '#D1FAE5', text: '#059669', label: '已完成' },
+  overdue: { bg: '#FEE2E2', text: '#DC2626', label: '已逾期' },
+};
+
 const CollaborationPage: React.FC = () => {
-  const events = MOCK_EVENTS;
+  const events = useAppStore(s => s.events);
+  const feedbacks = useAppStore(s => s.feedbacks);
+  const teamMembers = useAppStore(s => s.teamMembers);
+  const handoverTodos = useAppStore(s => s.handoverTodos);
+  const updateHandoverTodo = useAppStore(s => s.updateHandoverTodo);
+
+  const [todoTab, setTodoTab] = useState<'pending' | 'my' | 'all'>('pending');
+
+  useDidShow(() => {
+    console.log('[CollabPage] useDidShow, events:', events.length, 'todos:', handoverTodos.length);
+  });
 
   const statusStats = useMemo(() => {
     const s: Record<EventStatus, number> = { observe: 0, prepare_response: 0, contact_local: 0, resolved: 0 };
@@ -49,18 +73,18 @@ const CollaborationPage: React.FC = () => {
   }, [events]);
 
   const recentFeedbacks = useMemo(() => {
-    return [...MOCK_FEEDBACKS]
+    return [...feedbacks]
       .sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime())
       .slice(0, 6)
       .map(fb => {
-        const evt = getEventById(fb.eventId);
+        const evt = events.find(e => e.id === fb.eventId);
         return { ...fb, eventTitle: evt?.title || '未知事件' };
       });
-  }, []);
+  }, [feedbacks, events]);
 
   const teamStats = useMemo(() => {
     const stats: Record<string, { count: number; lastAt: string }> = {};
-    MOCK_FEEDBACKS.forEach(fb => {
+    feedbacks.forEach(fb => {
       const id = fb.member.id;
       if (!stats[id]) stats[id] = { count: 0, lastAt: fb.createdAt };
       stats[id].count++;
@@ -68,31 +92,80 @@ const CollaborationPage: React.FC = () => {
         stats[id].lastAt = fb.createdAt;
       }
     });
-    return MOCK_TEAM_MEMBERS.slice(0, 6).map(m => ({
+    return teamMembers.slice(0, 6).map(m => ({
       ...m,
       feedbackCount: stats[m.id]?.count || 0,
     }));
-  }, []);
+  }, [feedbacks, teamMembers]);
+
+  const filteredTodos = useMemo(() => {
+    let list = handoverTodos;
+    if (todoTab === 'pending') {
+      list = list.filter(t => t.status !== 'completed');
+    }
+    return list.sort((a, b) => {
+      const order = { urgent: 0, high: 1, medium: 2, low: 3 };
+      if (order[a.priority] !== order[b.priority]) return order[a.priority] - order[b.priority];
+      return new Date(a.dueAt).getTime() - new Date(b.dueAt).getTime();
+    });
+  }, [handoverTodos, todoTab]);
+
+  const unrespondedCount = handoverTodos.filter(t => t.unresponded).length;
+  const overdueCount = handoverTodos.filter(t =>
+    t.status !== 'completed' && new Date(t.dueAt).getTime() < Date.now()
+  ).length;
 
   const handleEventClick = (e: EventItem) => {
-    console.log('[CollabPage] 点击待办事件:', e.id);
     Taro.navigateTo({ url: `/pages/event-detail/index?id=${e.id}` });
   };
 
   const handleFeedbackEventClick = (eventId: string) => {
-    console.log('[CollabPage] 点击动态关联事件:', eventId);
     Taro.navigateTo({ url: `/pages/event-detail/index?id=${eventId}` });
   };
+
+  const handleTodoClick = (todo: HandoverTodo) => {
+    console.log('[CollabPage] 点击待办:', todo.id);
+    if (todo.eventId) {
+      Taro.navigateTo({ url: `/pages/event-detail/index?id=${todo.eventId}` });
+    }
+  };
+
+  const handleTodoStatusToggle = (todo: HandoverTodo) => {
+    const next = todo.status === 'completed' ? 'pending' : 'completed';
+    updateHandoverTodo(todo.id, { status: next });
+    Taro.showToast({ title: next === 'completed' ? '已标记完成' : '已恢复', icon: 'success', duration: 800 });
+  };
+
+  const todoTabItems: { key: typeof todoTab; label: string; badge?: number }[] = [
+    { key: 'pending', label: '待跟进', badge: handoverTodos.filter(t => t.status !== 'completed').length },
+    { key: 'my', label: '值守交接', badge: handoverTodos.filter(t => t.unresponded).length },
+    { key: 'all', label: '全部', badge: handoverTodos.length },
+  ];
 
   return (
     <View className={styles.page}>
       <View className={styles.topGradient}>
         <Text className={styles.topTitle}>团队协同中心</Text>
         <Text className={styles.topSub}>跨时区对齐，快速响应每一次舆情挑战</Text>
+        {(unrespondedCount > 0 || overdueCount > 0) && (
+          <View className={styles.alertBar}>
+            {unrespondedCount > 0 && (
+              <View className={styles.alertItem}>
+                <View className={styles.alertDot} />
+                <Text className={styles.alertText}>{unrespondedCount} 项未响应</Text>
+              </View>
+            )}
+            {overdueCount > 0 && (
+              <View className={styles.alertItem}>
+                <View className={classnames(styles.alertDot, styles.overdue)} />
+                <Text className={styles.alertText}>{overdueCount} 项已逾期</Text>
+              </View>
+            )}
+          </View>
+        )}
       </View>
 
-      <View className={styles.content}>
-        {/* 处理进度概览 */}
+      <ScrollView scrollY className={styles.content}>
         <View className={styles.statusProgressCard}>
           <Text className={styles.cardTitle}>今日处理进度</Text>
           <View className={styles.progressBarRow}>
@@ -117,7 +190,98 @@ const CollaborationPage: React.FC = () => {
           </View>
         </View>
 
-        {/* 待处理事件 */}
+        <View className={styles.sectionCard}>
+          <View className={styles.secHeader}>
+            <View className={styles.secTitleRow}>
+              <View className={`${styles.secBadge} ${styles.hd}`}>📋</View>
+              <Text className={styles.secTitle}>跨时区值守待办</Text>
+            </View>
+            <Text className={styles.secExtra}>共 {filteredTodos.length} 项</Text>
+          </View>
+
+          <View className={styles.todoTabs}>
+            {todoTabItems.map(tab => (
+              <View
+                key={tab.key}
+                className={classnames(styles.ttTab, todoTab === tab.key && styles.active)}
+                onClick={() => setTodoTab(tab.key)}
+              >
+                <Text className={styles.ttText}>{tab.label}</Text>
+                {tab.badge && tab.badge > 0 && (
+                  <View className={styles.ttBadge}><Text className={styles.ttBadgeText}>{tab.badge}</Text></View>
+                )}
+              </View>
+            ))}
+          </View>
+
+          {filteredTodos.length === 0 ? (
+            <View className={styles.emptyTodo}>
+              <Text className={styles.emptyIcon}>✓</Text>
+              <Text className={styles.emptyText}>暂无待办事项</Text>
+            </View>
+          ) : (
+            <View className={styles.todoList}>
+              {filteredTodos.map(todo => {
+                const pc = priorityColors[todo.priority];
+                const sc = statusColors[todo.status];
+                const isOverdue = todo.status !== 'completed' && new Date(todo.dueAt).getTime() < Date.now();
+                return (
+                  <View key={todo.id} className={styles.hdTodoItem}>
+                    <View className={styles.hdTodoCheck} onClick={() => handleTodoStatusToggle(todo)}>
+                      <View className={classnames(styles.checkBox, todo.status === 'completed' && styles.on)}>
+                        {todo.status === 'completed' && <Text className={styles.checkMark}>✓</Text>}
+                      </View>
+                    </View>
+                    <View className={styles.hdTodoContent} onClick={() => handleTodoClick(todo)}>
+                      <View className={styles.hdTodoHeader}>
+                        <Text className={styles.hdTodoTitle}>{todo.title}</Text>
+                        <View className={styles.hdTagRow}>
+                          <View className={styles.hdTag} style={{ backgroundColor: pc.bg }}>
+                            <Text style={{ color: pc.text, fontSize: 20, fontWeight: 600 }}>{pc.label}</Text>
+                          </View>
+                          {todo.unresponded && (
+                            <View className={classnames(styles.hdTag, styles.unresponded)}>
+                              <Text style={{ color: '#DC2626', fontSize: 20, fontWeight: 600 }}>
+                                {todo.unrespondedHours || '?'}h 未响应
+                              </Text>
+                            </View>
+                          )}
+                          {isOverdue && todo.status !== 'completed' && (
+                            <View className={classnames(styles.hdTag, styles.overdueTag)}>
+                              <Text style={{ color: '#DC2626', fontSize: 20, fontWeight: 600 }}>已逾期</Text>
+                            </View>
+                          )}
+                        </View>
+                      </View>
+                      <Text className={styles.hdTodoDesc}>{todo.description}</Text>
+                      <View className={styles.hdTodoMeta}>
+                        <View
+                          className={styles.hdAvatar}
+                          style={{ backgroundColor: roleColors[todo.assigneeRole] || '#6B7280' }}
+                        >
+                          <Text style={{ color: '#fff', fontSize: 20 }}>{todo.assigneeName.charAt(0)}</Text>
+                        </View>
+                        <Text className={styles.hdMetaText}>{todo.assigneeName} · {todo.assigneeRoleLabel}</Text>
+                        <Text className={styles.hdMetaSep}>·</Text>
+                        <Text className={styles.hdMetaText}>{todo.timezone}</Text>
+                        <Text className={styles.hdMetaSep}>·</Text>
+                        <Text className={classnames(styles.hdMetaText, isOverdue && styles.overdue)}>
+                          截止 {dayjs(todo.dueAt).format('MM-DD HH:mm')}
+                        </Text>
+                      </View>
+                      {todo.remark && (
+                        <View className={styles.hdRemark}>
+                          <Text style={{ fontSize: 22, color: '#6B7280' }}>💡 {todo.remark}</Text>
+                        </View>
+                      )}
+                    </View>
+                  </View>
+                );
+              })}
+            </View>
+          )}
+        </View>
+
         <View className={styles.sectionCard}>
           <View className={styles.secHeader}>
             <View className={styles.secTitleRow}>
@@ -152,7 +316,6 @@ const CollaborationPage: React.FC = () => {
           )}
         </View>
 
-        {/* 团队动态时间线 */}
         <View className={styles.sectionCard}>
           <View className={styles.secHeader}>
             <View className={styles.secTitleRow}>
@@ -190,13 +353,8 @@ const CollaborationPage: React.FC = () => {
               </View>
             ))}
           </View>
-
-          <View className={styles.moreBtn}>
-            <Text className={styles.moreText}>查看全部动态 →</Text>
-          </View>
         </View>
 
-        {/* 团队成员活跃情况 */}
         <View className={styles.sectionCard}>
           <View className={styles.secHeader}>
             <View className={styles.secTitleRow}>
@@ -224,7 +382,7 @@ const CollaborationPage: React.FC = () => {
             ))}
           </View>
         </View>
-      </View>
+      </ScrollView>
     </View>
   );
 };

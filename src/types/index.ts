@@ -41,7 +41,39 @@ export interface KeywordItem {
   alias?: string[];
   enabled: boolean;
   createdAt: string;
+  productGroupId?: string;
 }
+
+export interface ProductGroup {
+  id: string;
+  name: string;
+  keywords: string[];
+  enabled: boolean;
+  createdAt: string;
+}
+
+export interface HandoverTodo {
+  id: string;
+  eventId?: string;
+  eventTitle?: string;
+  title: string;
+  description: string;
+  assigneeId: string;
+  assigneeName: string;
+  assigneeRole: string;
+  assigneeRoleLabel: string;
+  timezone: string;
+  dueAt: string;
+  status: 'pending' | 'in_progress' | 'completed' | 'overdue';
+  priority: 'urgent' | 'high' | 'medium' | 'low';
+  unresponded?: boolean;
+  unrespondedHours?: number;
+  createdAt: string;
+  createdBy: string;
+  remark?: string;
+}
+
+export type SortMode = 'heat_desc' | 'heat_asc' | 'time_desc' | 'risk_priority';
 
 export interface AlertConfig {
   id: string;

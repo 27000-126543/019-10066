@@ -404,3 +404,229 @@
     }
   }
 }
+
+.alertBar {
+  margin-top: $spacing-md;
+  display: flex;
+  gap: $spacing-md;
+  flex-wrap: wrap;
+
+  .alertItem {
+    display: flex;
+    align-items: center;
+    gap: 10rpx;
+    padding: 10rpx 20rpx;
+    background-color: rgba(255, 255, 255, 0.15);
+    border-radius: $radius-round;
+
+    .alertDot {
+      width: 12rpx;
+      height: 12rpx;
+      border-radius: $radius-round;
+      background-color: #F97316;
+      animation: pulse 2s infinite;
+
+      &.overdue {
+        background-color: $color-error;
+      }
+    }
+
+    .alertText {
+      font-size: $font-size-xs;
+      color: $color-text-white;
+      font-weight: $font-weight-medium;
+    }
+  }
+}
+
+@keyframes pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.4; }
+}
+
+.secBadge.hd {
+  background: linear-gradient(135deg, #0EA5E9 0%, #1E3A8A 100%);
+}
+
+.todoTabs {
+  display: flex;
+  background-color: $color-bg-hover;
+  border-radius: $radius-md;
+  padding: 6rpx;
+  margin-bottom: $spacing-md;
+  gap: 6rpx;
+
+  .ttTab {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10rpx;
+    padding: 16rpx 12rpx;
+    border-radius: $radius-sm;
+    transition: all $transition-fast;
+
+    .ttText {
+      font-size: $font-size-sm;
+      color: $color-text-secondary;
+      font-weight: $font-weight-medium;
+    }
+
+    .ttBadge {
+      min-width: 32rpx;
+      height: 32rpx;
+      padding: 0 10rpx;
+      background-color: $color-text-tertiary;
+      border-radius: $radius-round;
+      @include flex-center;
+
+      .ttBadgeText {
+        font-size: 20rpx;
+        color: $color-text-white;
+        font-weight: $font-weight-semibold;
+      }
+    }
+
+    &.active {
+      background-color: $color-bg-card;
+      box-shadow: 0 2rpx 8rpx rgba(0, 0, 0, 0.06);
+
+      .ttText {
+        color: $color-primary;
+        font-weight: $font-weight-semibold;
+      }
+
+      .ttBadge {
+        background-color: $color-primary;
+      }
+    }
+  }
+}
+
+.hdTodoItem {
+  display: flex;
+  gap: $spacing-md;
+  padding: $spacing-md;
+  background-color: $color-bg-hover;
+  border-radius: $radius-md;
+  transition: all $transition-fast;
+  border-left: 6rpx solid $color-primary;
+
+  &:active {
+    opacity: 0.85;
+  }
+
+  .hdTodoCheck {
+    flex-shrink: 0;
+    padding-top: 4rpx;
+
+    .checkBox {
+      width: 36rpx;
+      height: 36rpx;
+      border-radius: $radius-xs;
+      border: 3rpx solid $color-border;
+      background-color: $color-bg-card;
+      @include flex-center;
+      transition: all $transition-fast;
+
+      .checkMark {
+        font-size: 24rpx;
+        color: $color-text-white;
+        font-weight: $font-weight-bold;
+        line-height: 1;
+      }
+
+      &.on {
+        background-color: $color-success;
+        border-color: $color-success;
+      }
+    }
+  }
+
+  .hdTodoContent {
+    flex: 1;
+    min-width: 0;
+
+    .hdTodoHeader {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: $spacing-sm;
+      margin-bottom: 8rpx;
+
+      .hdTodoTitle {
+        flex: 1;
+        font-size: $font-size-md;
+        font-weight: $font-weight-semibold;
+        color: $color-text-primary;
+        line-height: $line-height-tight;
+      }
+
+      .hdTagRow {
+        flex-shrink: 0;
+        display: flex;
+        gap: 8rpx;
+        flex-wrap: wrap;
+
+        .hdTag {
+          padding: 4rpx 14rpx;
+          border-radius: $radius-xs;
+
+          &.unresponded {
+            background-color: $color-error-light;
+            animation: pulse 2s infinite;
+          }
+
+          &.overdueTag {
+            background-color: $color-error-light;
+          }
+        }
+      }
+    }
+
+    .hdTodoDesc {
+      font-size: $font-size-sm;
+      color: $color-text-secondary;
+      line-height: $line-height-normal;
+      margin-bottom: $spacing-sm;
+    }
+
+    .hdTodoMeta {
+      display: flex;
+      align-items: center;
+      gap: 10rpx;
+      flex-wrap: wrap;
+
+      .hdAvatar {
+        width: 36rpx;
+        height: 36rpx;
+        border-radius: $radius-round;
+        @include flex-center;
+        flex-shrink: 0;
+      }
+
+      .hdMetaText {
+        font-size: 22rpx;
+        color: $color-text-tertiary;
+
+        &.overdue {
+          color: $color-error;
+          font-weight: $font-weight-medium;
+        }
+      }
+
+      .hdMetaSep {
+        font-size: 22rpx;
+        color: $color-border;
+      }
+    }
+
+    .hdRemark {
+      margin-top: $spacing-sm;
+      padding: $spacing-sm $spacing-md;
+      background-color: rgba(234, 179, 8, 0.08);
+      border-radius: $radius-sm;
+      border-left: 4rpx solid #EAB308;
+    }
+  }
+}

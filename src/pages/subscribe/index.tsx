@@ -1,17 +1,33 @@
 import React, { useState, useMemo } from 'react';
-import { View, Text } from '@tarojs/components';
-import Taro from '@tarojs/taro';
+import { View, Text, Switch } from '@tarojs/components';
+import Taro, { useDidShow } from '@tarojs/taro';
 import classnames from 'classnames';
-import { MOCK_KEYWORDS, MOCK_ALERT_CONFIGS, MOCK_MARKETS, KEYWORD_TYPE_LABELS } from '@/data/subscriptions';
-import { KeywordItem, AlertConfig, MarketItem } from '@/types';
+import { KEYWORD_TYPE_LABELS } from '@/data/subscriptions';
+import { useAppStore } from '@/store';
 import styles from './index.module.scss';
 
-const keywordOrder: KeywordItem['type'][] = ['brand', 'product', 'competitor', 'executive'];
+const keywordOrder = ['brand', 'product', 'competitor', 'executive'] as const;
 
 const SubscribePage: React.FC = () => {
-  const [keywords, setKeywords] = useState<KeywordItem[]>(MOCK_KEYWORDS);
-  const [alertConfigs, setAlertConfigs] = useState<AlertConfig[]>(MOCK_ALERT_CONFIGS);
-  const [markets, setMarkets] = useState<MarketItem[]>(MOCK_MARKETS);
+  const keywords = useAppStore(s => s.keywords);
+  const productGroups = useAppStore(s => s.productGroups);
+  const alertConfigs = useAppStore(s => s.alertConfigs);
+  const markets = useAppStore(s => s.markets);
+  const toggleKeyword = useAppStore(s => s.toggleKeyword);
+  const addKeyword = useAppStore(s => s.addKeyword);
+  const deleteKeyword = useAppStore(s => s.deleteKeyword);
+  const toggleAlert = useAppStore(s => s.toggleAlert);
+  const toggleAlertPush = useAppStore(s => s.toggleAlertPush);
+  const toggleMarket = useAppStore(s => s.toggleMarket);
+  const addProductAlias = useAppStore(s => s.addProductAlias);
+  const removeProductAlias = useAppStore(s => s.removeProductAlias);
+  const toggleProductGroup = useAppStore(s => s.toggleProductGroup);
+
+  const [expandedGroups, setExpandedGroups] = useState<Set<string>>(new Set());
+
+  useDidShow(() => {
+    console.log('[SubscribePage] useDidShow, keywords count:', keywords.length);
+  });
 
   const summary = useMemo(() => {
     const enabledKws = keywords.filter(k => k.enabled).length;
@@ -20,17 +36,17 @@ const SubscribePage: React.FC = () => {
     return { enabledKws, enabledMkts, pushCount, totalKws: keywords.length };
   }, [keywords, markets, alertConfigs]);
 
-  const groupedKeywords = useMemo(() => {
-    const groups: Record<string, KeywordItem[]> = {};
-    keywordOrder.forEach(type => { groups[type] = []; });
+  const nonProductKeywords = useMemo(() => {
+    const groups: Record<string, typeof keywords> = {};
+    keywordOrder.forEach(t => { if (t !== 'product') groups[t] = []; });
     keywords.forEach(kw => {
-      if (groups[kw.type]) groups[kw.type].push(kw);
+      if (kw.type !== 'product' && groups[kw.type]) groups[kw.type].push(kw);
     });
     return groups;
   }, [keywords]);
 
   const groupedMarkets = useMemo(() => {
-    const groups: Record<string, MarketItem[]> = {};
+    const groups: Record<string, typeof markets> = {};
     markets.forEach(m => {
       if (!groups[m.region]) groups[m.region] = [];
       groups[m.region].push(m);
@@ -38,25 +54,11 @@ const SubscribePage: React.FC = () => {
     return groups;
   }, [markets]);
 
-  const toggleKeyword = (id: string) => {
-    console.log('[SubscribePage] 切换关键词状态:', id);
-    setKeywords(prev => prev.map(k => k.id === id ? { ...k, enabled: !k.enabled } : k));
-    Taro.showToast({ title: '已更新', icon: 'none', duration: 800 });
-  };
-
-  const deleteKeyword = (id: string, value: string) => {
-    Taro.showModal({
-      title: '删除关键词',
-      content: `确定要删除"${value}"吗？`,
-      confirmText: '删除',
-      confirmColor: '#DC2626',
-      success: (res) => {
-        if (res.confirm) {
-          console.log('[SubscribePage] 删除关键词:', id);
-          setKeywords(prev => prev.filter(k => k.id !== id));
-          Taro.showToast({ title: '已删除', icon: 'success', duration: 1000 });
-        }
-      }
+  const toggleGroupExpand = (gid: string) => {
+    setExpandedGroups(prev => {
+      const next = new Set(prev);
+      if (next.has(gid)) next.delete(gid); else next.add(gid);
+      return next;
     });
   };
 
@@ -66,56 +68,97 @@ const SubscribePage: React.FC = () => {
       itemList: types,
       success: (res) => {
         const selectedType = keywordOrder[res.tapIndex];
-        Taro.showModal({
-          title: `添加${KEYWORD_TYPE_LABELS[selectedType]}`,
-          editable: true,
-          placeholderText: '请输入关键词',
-          confirmText: '添加',
-          success: (mRes) => {
-            if (mRes.confirm && mRes.content && mRes.content.trim()) {
-              const val = mRes.content.trim();
-              console.log('[SubscribePage] 新增关键词:', { type: selectedType, value: val });
-              setKeywords(prev => [
-                ...prev,
-                {
-                  id: `kw-${Date.now()}`,
+        if (selectedType === 'product') {
+          const pgNames = productGroups.map(g => g.name);
+          Taro.showActionSheet({
+            itemList: [...pgNames, '✨ 新建产品组'],
+            success: (pgRes) => {
+              const isNew = pgRes.tapIndex === pgNames.length;
+              const prompt = isNew ? '输入新产品名称' : `为"${productGroups[pgRes.tapIndex].name}"添加别名`;
+              Taro.showModal({
+                title: prompt,
+                editable: true,
+                placeholderText: isNew ? '例如：NovaWatch' : '例如：X2Pro 手机',
+                confirmText: '添加',
+                success: (mRes) => {
+                  if (mRes.confirm && mRes.content && mRes.content.trim()) {
+                    const val = mRes.content.trim();
+                    if (isNew) {
+                      addKeyword({
+                        type: 'product',
+                        value: val,
+                        alias: [],
+                        enabled: true,
+                      });
+                    } else {
+                      const gid = productGroups[pgRes.tapIndex].id;
+                      addProductAlias(gid, val);
+                    }
+                    Taro.showToast({ title: '添加成功', icon: 'success', duration: 1000 });
+                  }
+                }
+              });
+            },
+            fail: () => {}
+          });
+        } else {
+          Taro.showModal({
+            title: `添加${KEYWORD_TYPE_LABELS[selectedType]}`,
+            editable: true,
+            placeholderText: '请输入关键词',
+            confirmText: '添加',
+            success: (mRes) => {
+              if (mRes.confirm && mRes.content && mRes.content.trim()) {
+                addKeyword({
                   type: selectedType,
-                  value: val,
+                  value: mRes.content.trim(),
                   alias: [],
                   enabled: true,
-                  createdAt: new Date().toISOString().split('T')[0]
-                }
-              ]);
-              Taro.showToast({ title: '添加成功', icon: 'success', duration: 1000 });
+                });
+                Taro.showToast({ title: '添加成功', icon: 'success', duration: 1000 });
+              }
             }
-          }
-        });
-      },
-      fail: (err) => console.error('[SubscribePage] 添加失败:', err)
+          });
+        }
+      }
     });
   };
 
-  const toggleAlert = (id: string) => {
-    console.log('[SubscribePage] 切换提醒类型:', id);
-    setAlertConfigs(prev => prev.map(a => a.id === id ? { ...a, enabled: !a.enabled } : a));
+  const handleDeleteKeyword = (id: string, value: string) => {
+    Taro.showModal({
+      title: '删除关键词',
+      content: `确定要删除"${value}"吗？`,
+      confirmText: '删除',
+      confirmColor: '#DC2626',
+      success: (res) => {
+        if (res.confirm) {
+          deleteKeyword(id);
+          Taro.showToast({ title: '已删除', icon: 'success', duration: 1000 });
+        }
+      }
+    });
   };
 
-  const toggleAlertPush = (id: string) => {
-    console.log('[SubscribePage] 切换推送:', id);
-    setAlertConfigs(prev => prev.map(a => a.id === id ? { ...a, pushEnabled: !a.pushEnabled } : a));
-    Taro.showToast({ title: '推送设置已更新', icon: 'none', duration: 800 });
-  };
-
-  const toggleMarket = (code: string) => {
-    console.log('[SubscribePage] 切换市场:', code);
-    setMarkets(prev => prev.map(m => m.code === code ? { ...m, enabled: !m.enabled } : m));
+  const handleAddAliasToGroup = (gid: string, gname: string) => {
+    Taro.showModal({
+      title: `为"${gname}"添加别名`,
+      editable: true,
+      placeholderText: '例如：X2Pro 旗舰版',
+      confirmText: '添加',
+      success: (mRes) => {
+        if (mRes.confirm && mRes.content && mRes.content.trim()) {
+          addProductAlias(gid, mRes.content.trim());
+          Taro.showToast({ title: '别名已添加', icon: 'success', duration: 1000 });
+        }
+      }
+    });
   };
 
   return (
     <View className={styles.page}>
       <View className={styles.summaryBanner}>
         <Text className={styles.bannerTitle}>预警订阅配置</Text>
-        <Text className={styles.bannerSub}>精准配置监控范围，不错过每一条重要信号</Text>
+        <Text className={styles.bannerSub}>精准配置监控范围，规则自动保存到本地</Text>
         <View className={styles.summaryRow}>
           <View className={styles.summaryItem}>
             <Text className={styles.sNum}>{summary.enabledKws}</Text>
@@ -133,26 +176,107 @@ const SubscribePage: React.FC = () => {
       </View>
 
       <View className={styles.content}>
-        {/* 关键词管理 */}
         <View className={styles.sectionCard}>
           <View className={styles.cardHeader}>
             <View className={styles.cardTitleRow}>
               <View className={classnames(styles.titleIcon, styles.kw)}>#</View>
-              <Text className={styles.cardTitle}>关键词库</Text>
+              <Text className={styles.cardTitle}>产品别名组</Text>
             </View>
             <View className={styles.addBtn} onClick={handleAddKeyword}>
               <Text className={styles.addText}>+ 添加</Text>
             </View>
           </View>
 
-          {keywordOrder.map(type => {
-            const list = groupedKeywords[type];
+          {productGroups.length === 0 ? (
+            <View style={{ padding: 40, textAlign: 'center' }}>
+              <Text style={{ fontSize: 26, color: '#94A3B8' }}>暂无产品，点击右上角添加</Text>
+            </View>
+          ) : (
+            productGroups.map(group => {
+              const aliasKws = keywords.filter(k => group.keywords.includes(k.id));
+              const isExpanded = expandedGroups.has(group.id);
+              const enabledCount = aliasKws.filter(k => k.enabled).length;
+              return (
+                <View key={group.id} className={styles.productGroupCard}>
+                  <View className={styles.pgHeader} onClick={() => toggleGroupExpand(group.id)}>
+                    <View className={styles.pgLeft}>
+                      <View className={styles.pgCaret}>{isExpanded ? '▼' : '▶'}</View>
+                      <View className={styles.pgInfo}>
+                        <Text className={styles.pgName}>{group.name}</Text>
+                        <Text className={styles.pgCount}>
+                          共 {aliasKws.length} 个别名 · 启用 {enabledCount}
+                        </Text>
+                      </View>
+                    </View>
+                    <View className={styles.pgRight}>
+                      <Switch
+                        checked={group.enabled}
+                        onChange={() => toggleProductGroup(group.id)}
+                        color="#1E3A8A"
+                      />
+                    </View>
+                  </View>
+
+                  {isExpanded && (
+                    <View className={styles.pgBody}>
+                      {aliasKws.length === 0 ? (
+                        <View style={{ padding: '20rpx 0', textAlign: 'center' }}>
+                          <Text style={{ fontSize: 24, color: '#94A3B8' }}>该产品暂无别名</Text>
+                        </View>
+                      ) : (
+                        aliasKws.map(kw => (
+                          <View
+                            key={kw.id}
+                            className={classnames(styles.kwItem, !kw.enabled && styles.disabled)}
+                          >
+                            <Text className={styles.kwValue}>{kw.value}</Text>
+                            <View
+                              className={classnames(styles.switchWrap, kw.enabled && styles.on)}
+                              onClick={() => toggleKeyword(kw.id)}
+                            >
+                              <View className={classnames(styles.switchKnob, kw.enabled && styles.on)} />
+                            </View>
+                            <View
+                              className={styles.delBtn}
+                              onClick={() => handleDeleteKeyword(kw.id, kw.value)}
+                            >
+                              <Text className={styles.delText}>×</Text>
+                            </View>
+                          </View>
+                        ))
+                      )}
+                      <View
+                        className={styles.addAliasBtn}
+                        onClick={() => handleAddAliasToGroup(group.id, group.name)}
+                      >
+                        <Text className={styles.addAliasText}>+ 为该产品添加别名</Text>
+                      </View>
+                    </View>
+                  )}
+                </View>
+              );
+            })
+          )}
+        </View>
+
+        <View className={styles.sectionCard}>
+          <View className={styles.cardHeader}>
+            <View className={styles.cardTitleRow}>
+              <View className={classnames(styles.titleIcon, styles.kw)}>#</View>
+              <Text className={styles.cardTitle}>品牌/竞品/高管词库</Text>
+            </View>
+          </View>
+
+          {(['brand', 'competitor', 'executive'] as const).map(type => {
+            const list = nonProductKeywords[type];
             if (!list || list.length === 0) return null;
             return (
               <View key={type} className={styles.kwCategoryGroup}>
                 <View className={styles.catHeader}>
                   <Text className={styles.catName}>{KEYWORD_TYPE_LABELS[type]}</Text>
-                  <Text className={styles.catCount}>共 {list.length} 个，启用 {list.filter(k => k.enabled).length} 个</Text>
+                  <Text className={styles.catCount}>
+                    共 {list.length} 个，启用 {list.filter(k => k.enabled).length} 个
+                  </Text>
                 </View>
                 <View className={styles.kwList}>
                   {list.map(kw => (
@@ -167,7 +291,7 @@ const SubscribePage: React.FC = () => {
                       >
                         <View className={classnames(styles.switchKnob, kw.enabled && styles.on)} />
                       </View>
-                      <View className={styles.delBtn} onClick={() => deleteKeyword(kw.id, kw.value)}>
+                      <View className={styles.delBtn} onClick={() => handleDeleteKeyword(kw.id, kw.value)}>
                         <Text className={styles.delText}>×</Text>
                       </View>
                     </View>
@@ -178,7 +302,6 @@ const SubscribePage: React.FC = () => {
           })}
         </View>
 
-        {/* 提醒类型 */}
         <View className={styles.sectionCard}>
           <View className={styles.cardHeader}>
             <View className={styles.cardTitleRow}>
@@ -214,7 +337,6 @@ const SubscribePage: React.FC = () => {
           ))}
         </View>
 
-        {/* 重点市场 */}
         <View className={styles.sectionCard}>
           <View className={styles.cardHeader}>
             <View className={styles.cardTitleRow}>
